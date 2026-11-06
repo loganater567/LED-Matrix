@@ -1852,7 +1852,7 @@ body { background:#ffffff; color:#17212b; }
 })();
 &lt;/script&gt;
 &lt;div id=&quot;wire-guide&quot;&gt;
- &lt;h2&gt;Perfboard wire runs&lt;/h2&gt;
+ &lt;h2&gt;Perfboard wire runs&lt;/h2&gt;&lt;div class=&quot;text-small&quot;&gt;U4/U5 rotated 180°: insert chips with notches toward the USB end. Pin 1 is bottom-right in component view; bottom-left in solder view.&lt;/div&gt;
  &lt;div class=&quot;viz-controls&quot;&gt;
   &lt;label class=&quot;form-label&quot;&gt;Connection &lt;select class=&quot;form-select&quot; id=&quot;wire-choice&quot;&gt;&lt;/select&gt;&lt;/label&gt;
   &lt;label class=&quot;form-label&quot;&gt;View &lt;select class=&quot;form-select&quot; id=&quot;wire-view&quot;&gt;&lt;option value=&quot;top&quot;&gt;Component-side reference&lt;/option&gt;&lt;option value=&quot;bottom&quot;&gt;Solder side — flipped left/right&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
@@ -1862,7 +1862,7 @@ body { background:#ffffff; color:#17212b; }
  &lt;div class=&quot;viz-row&quot;&gt;&lt;span class=&quot;text-small&quot;&gt;Solid: insulated wire&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;Dashed: pending panel connection&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;Dots: solder endpoints / junctions&lt;/span&gt;&lt;/div&gt;
  &lt;div id=&quot;wire-note&quot; class=&quot;text-small&quot;&gt;&lt;/div&gt;
  &lt;details&gt;&lt;summary&gt;ESP32 header close-up — all 44 holes&lt;/summary&gt;&lt;div class=&quot;text-small&quot;&gt;Antenna at top, USB at bottom. L/R identify the component-side rows; row numbers count holes from the antenna end.&lt;/div&gt;&lt;svg id=&quot;esp-closeup&quot; role=&quot;img&quot; aria-label=&quot;All 44 ESP32 header holes labeled from the supplied image, with active wiring holes highlighted.&quot;&gt;&lt;/svg&gt;&lt;/details&gt;
- &lt;div class=&quot;text-small&quot;&gt;Schematic v1.3 · pin order matched to your supplied image · board dimensions and perfboard placement remain approximate&lt;/div&gt;
+ &lt;div class=&quot;text-small&quot;&gt;Panel: 24S-A1 / V2. J1 remains unassigned: 16-pin input connector conflicts with the printed 20-position legend. Verify pinout and ribbon orientation before soldering.&lt;br&gt;Schematic v1.3 · pin order matched to your supplied image · board dimensions and perfboard placement remain approximate&lt;/div&gt;
 &lt;/div&gt;
 &lt;style&gt;
 #wire-guide{display:grid;gap:calc(var(--font-size-base) * .8);color:var(--foreground)}
@@ -1880,7 +1880,7 @@ body { background:#ffffff; color:#17212b; }
  for(let i=0;i&lt;signals.length;i++){const o=document.createElement(&#x27;option&#x27;);o.value=String(i);o.textContent=signals[i][0]+&#x27; — GPIO &#x27;+signals[i][1];select.append(o)}
  for(const [id,name] of extras){const o=document.createElement(&#x27;option&#x27;);o.value=id;o.textContent=name;select.append(o)}
  const ep=g=&gt;[11.98,3.25+2.54*rows[String(g)]];
- const dip=(u,p)=&gt;[p&lt;=10?47.54:55.16,(u===&#x27;U5&#x27;?8.33:38.81)+(p&lt;=10?p-1:20-p)*2.54];
+ const dip=(u,p)=&gt;[p&lt;=10?55.16:47.54,(u===&#x27;U5&#x27;?8.33:38.81)+(p&lt;=10?10-p:p-11)*2.54];
  const cap=(u,positive)=&gt;[positive?61.5:64.04,u===&#x27;U5&#x27;?8.33:38.81];
  const power=[71,60],ground=[80,60],rTop=[41.35,43],rBottom=[41.35,53];
  function draw(){
@@ -1908,9 +1908,9 @@ body { background:#ffffff; color:#17212b; }
   for(const u of [&#x27;U5&#x27;,&#x27;U4&#x27;]){
    const yy=u===&#x27;U5&#x27;?8.33:38.81;rect(46.3,yy-1.8,10.1,26.5);
    for(let p=1;p&lt;=20;p++)hole(dip(u,p));
-   a.push(`&lt;path d=&quot;M${X(49.3)},${Y(yy-1.8)} Q${X(51.3)},${Y(yy+2.2)} ${X(53.3)},${Y(yy-1.8)}&quot; fill=&quot;none&quot; stroke=&quot;${fg}&quot;/&gt;`);
+   a.push(`&lt;path d=&quot;M${X(49.3)},${Y(yy+24.7)} Q${X(51.3)},${Y(yy+20.7)} ${X(53.3)},${Y(yy+24.7)}&quot; fill=&quot;none&quot; stroke=&quot;${fg}&quot;/&gt;`);
    label(51.3,yy+11,u);
-   if(w&gt;550){label(44.5,yy,1);label(58.2,yy,20);label(44.5,yy+22.86,10);label(58.2,yy+22.86,11)}
+   if(w&gt;550){label(44.5,yy,11);label(58.2,yy,10);label(44.5,yy+22.86,20);label(58.2,yy+22.86,1)}
    const cc=[62.77,yy];a.push(`&lt;circle cx=&quot;${X(cc[0])}&quot; cy=&quot;${Y(cc[1])}&quot; r=&quot;${3*s}&quot; fill=&quot;${bg}&quot; stroke=&quot;${edge}&quot;/&gt;`);hole(cap(u,true));hole(cap(u,false));label(62.77,yy+7,u===&#x27;U5&#x27;?&#x27;C1&#x27;:&#x27;C2&#x27;);
   }
   rect(40,45,2.7,6);hole(rTop);hole(rBottom);label(41.35,59,&#x27;R1&#x27;);
