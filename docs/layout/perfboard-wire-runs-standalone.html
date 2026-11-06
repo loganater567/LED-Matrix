@@ -1861,8 +1861,9 @@ body { background:#ffffff; color:#17212b; }
  &lt;svg id=&quot;wire-board&quot; role=&quot;img&quot; aria-label=&quot;Perfboard with a selectable wire route, showing ESP32 headers, two buffer sockets, capacitors and power input.&quot;&gt;&lt;/svg&gt;
  &lt;div class=&quot;viz-row&quot;&gt;&lt;span class=&quot;text-small&quot;&gt;Solid: insulated wire&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;Dashed: pending panel connection&lt;/span&gt;&lt;span class=&quot;text-small&quot;&gt;Dots: solder endpoints / junctions&lt;/span&gt;&lt;/div&gt;
  &lt;div id=&quot;wire-note&quot; class=&quot;text-small&quot;&gt;&lt;/div&gt;
+&lt;details&gt;&lt;summary&gt;J1 pin map — component side, notch RIGHT&lt;/summary&gt;&lt;div class=&quot;text-small&quot;&gt;Antenna end at top. In solder-side view, swap the left and right columns. Pin 1 is bottom-right from the component side.&lt;/div&gt;&lt;table class=&quot;table table-sm&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Left column&lt;/th&gt;&lt;th&gt;Right column&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;16 · GND&lt;/td&gt;&lt;td&gt;15 · OE&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;14 · LAT&lt;/td&gt;&lt;td&gt;13 · CLK&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;12 · D/GND — pending&lt;/td&gt;&lt;td&gt;11 · C&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;10 · B&lt;/td&gt;&lt;td&gt;9 · A&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;8 · E — pending&lt;/td&gt;&lt;td&gt;7 · B2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;6 · G2&lt;/td&gt;&lt;td&gt;5 · R2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4 · GND&lt;/td&gt;&lt;td&gt;3 · B1&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2 · G1&lt;/td&gt;&lt;td&gt;1 · R1&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/details&gt;
  &lt;details&gt;&lt;summary&gt;ESP32 header close-up — all 44 holes&lt;/summary&gt;&lt;div class=&quot;text-small&quot;&gt;Antenna at top, USB at bottom. L/R identify the component-side rows; row numbers count holes from the antenna end.&lt;/div&gt;&lt;svg id=&quot;esp-closeup&quot; role=&quot;img&quot; aria-label=&quot;All 44 ESP32 header holes labeled from the supplied image, with active wiring holes highlighted.&quot;&gt;&lt;/svg&gt;&lt;/details&gt;
- &lt;div class=&quot;text-small&quot;&gt;Panel: 24S-A1 / V2. J1 remains unassigned: 16-pin input connector conflicts with the printed 20-position legend. Verify pinout and ribbon orientation before soldering.&lt;br&gt;Schematic v1.3 · pin order matched to your supplied image · board dimensions and perfboard placement remain approximate&lt;/div&gt;
+ &lt;div class=&quot;text-small&quot;&gt;Panel: 24S-A1 / V2. J1 uses your supplied 16-pin diagram, rotated with notch away from ESP32. Pins 8 and 12 remain pending panel-specific verification.&lt;br&gt;Schematic v1.3 · pin order matched to your supplied image · board dimensions and perfboard placement remain approximate&lt;/div&gt;
 &lt;/div&gt;
 &lt;style&gt;
 #wire-guide{display:grid;gap:calc(var(--font-size-base) * .8);color:var(--foreground)}
@@ -1881,6 +1882,8 @@ body { background:#ffffff; color:#17212b; }
  for(const [id,name] of extras){const o=document.createElement(&#x27;option&#x27;);o.value=id;o.textContent=name;select.append(o)}
  const ep=g=&gt;[11.98,3.25+2.54*rows[String(g)]];
  const dip=(u,p)=&gt;[p&lt;=10?55.16:47.54,(u===&#x27;U5&#x27;?8.33:38.81)+(p&lt;=10?10-p:p-11)*2.54];
+ const jpin={R1:1,G1:2,B1:3,R2:5,G2:6,B2:7,A:9,B:10,C:11,D:12,E:8,CLK:13,LAT:14,OE:15};
+ const jp=p=&gt;[p%2?78.02:75.48,23.57+(7-Math.floor((p-1)/2))*2.54];
  const cap=(u,positive)=&gt;[positive?61.5:64.04,u===&#x27;U5&#x27;?8.33:38.81];
  const power=[71,60],ground=[80,60],rTop=[41.35,43],rBottom=[41.35,53];
  function draw(){
@@ -1915,18 +1918,24 @@ body { background:#ffffff; color:#17212b; }
   }
   rect(40,45,2.7,6);hole(rTop);hole(rBottom);label(41.35,59,&#x27;R1&#x27;);
   rect(72.2,18.47,9.1,27.98);for(let n=0;n&lt;8;n++){hole([75.48,23.57+n*2.54]);hole([78.02,23.57+n*2.54])}
-  label(76.75,13,&#x27;J1&#x27;);label(76.75,50,&#x27;Pending&#x27;);
+  label(76.75,13,&#x27;J1&#x27;);
+  rect(80.3,29.5,1,6); // Key opening on right in component view.
+  a.push(`&lt;path d=&quot;M${X(81.3)},${Y(29.5)} L${X(81.3)},${Y(35.5)}&quot; stroke=&quot;${bg}&quot; stroke-width=&quot;3&quot;/&gt;`);
+  if(w&gt;550){label(73,21,16);label(80.5,21,15);label(73,44,2);label(80.5,44,1)}
+  label(76.75,50,flip?&#x27;Notch ←&#x27;:&#x27;Notch →&#x27;);
   rect(68,56,15,8);hole(power);hole(ground);label(75.5,73.5,&#x27;5V / GND&#x27;);
   let detail=&#x27;&#x27;,note=&#x27;&#x27;;const id=select.value;
   if(/^\d+$/.test(id)){
    const [name,g,u,ip,op]=signals[Number(id)],from=ep(g),to=dip(u,ip),out=dip(u,op);
    const corridor=39.4;
    path([from,[corridor,from[1]],[corridor,to[1]],to]);
-   path([out,[68,out[1]]],true);dot(out);
-   detail=`GPIO ${g} (L${rows[String(g)]+1}, ${rows[String(g)]+1} holes from antenna) → ${u} pin ${ip} (A${ip-2}). ${u} pin ${op} (B${18-op}) → PANEL_${name} (J1 pin unassigned).`;
-   note=&#x27;The solid route is an underside insulated wire, shown through the board in the top view. The dashed output is a pending connection, not a solder endpoint.&#x27;;
+   const target=jp(jpin[name]),hold=name===&#x27;D&#x27;||name===&#x27;E&#x27;;
+   path([out,[68,out[1]],[68,target[1]],target],hold);dot(out);
+   a.push(`&lt;circle cx=&quot;${X(target[0])}&quot; cy=&quot;${Y(target[1])}&quot; r=&quot;5&quot; fill=&quot;none&quot; stroke=&quot;${hold?pending:wire}&quot; stroke-width=&quot;2&quot;/&gt;`);
+   detail=`GPIO ${g} (L${rows[String(g)]+1}, ${rows[String(g)]+1} holes from antenna) → ${u} pin ${ip} (A${ip-2}). ${u} pin ${op} (B${18-op}) → PANEL_${name} → J1 pin ${jpin[name]}${hold?&quot; — PENDING, do not solder&quot;:&quot;&quot;}.`;
+   note=&#x27;Routes are underside insulated wires. J1 follows your supplied connector diagram rotated 180°: notch right in component view. Verify cable pin 1 to pin 1. Crossings are insulated unless joined intentionally.&#x27;;
    if(name===&#x27;OE&#x27;)note+=&#x27; GPIO17 also connects to the 10 kΩ pull-up; select R1 to see that branch.&#x27;;
-   if(name===&#x27;E&#x27;)note+=&#x27; PANEL_E is reserved until the panel revision/pinout is confirmed.&#x27;;
+   if(hold)note+=&#x27; Leave this J1 connection open: panel-specific pin 8 (E) and pin 12 (D/GND) remain unconfirmed.&#x27;;
   }else if(id===&#x27;power&#x27;){
    for(const u of [&#x27;U5&#x27;,&#x27;U4&#x27;]){powerRun(dip(u,20));powerRun(dip(u,1))}
    const e=ep(&#x27;5V&#x27;);path([power,[68,65],[e[0],65],e]);
@@ -1935,7 +1944,8 @@ body { background:#ffffff; color:#17212b; }
   }else if(id===&#x27;ground&#x27;){
    for(const u of [&#x27;U5&#x27;,&#x27;U4&#x27;]){groundRun(dip(u,10));const p=dip(u,19);path([ground,[84,60],[84,68],[59,68],[59,p[1]],p])}
    groundRun(ep(&#x27;GND&#x27;));
-   detail=&#x27;Common GND → ESP32 GND (L22, bottom-left hole in component view); U4 pins 10 and 19; U5 pins 10 and 19.&#x27;;
+   for(const p of [4,16]){const q=jp(p);path([ground,[86,60],[86,q[1]],q])}
+   detail=&#x27;Common GND → ESP32 GND (L22, bottom-left hole in component view); U4 pins 10 and 19; U5 pins 10 and 19; J1 pins 4 and 16. Do not connect J1 pin 12 yet.&#x27;;
    note=&#x27;Power-supply negative and panel ground join this common ground. U4 unused-input grounds and capacitor negatives are shown in their own views.&#x27;;
   }else if(id===&#x27;pullup&#x27;){
    const e=ep(&#x27;3V3&#x27;),io=ep(17),to=dip(&#x27;U4&#x27;,7);
