@@ -1,0 +1,20 @@
+# Local KiCad state and automatic backups
+*.kicad_prl
+*.lck
+~*.lck
+*-backups/
+_restore_backup*/
+*.bak
+
+# Future firmware credentials and build output
+.env
+.env.*
+!.env.example
+secrets.h
+secrets.json
+.pio/
+build/
+
+# Local OS files
+Thumbs.db
+.DS_Store

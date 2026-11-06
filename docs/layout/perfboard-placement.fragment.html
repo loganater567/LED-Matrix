@@ -1,0 +1,71 @@
+<div id="matrix-perf-layout">
+  <h2>Proposed component-side layout</h2>
+  <div class="text-small">90 × 70 mm · seller-photo layout · outlines approximate; no solder coordinates yet</div>
+  <svg role="img" aria-label="Top view of a perfboard: ESP32 on the left with antenna above the board edge, two buffer sockets in the middle, HUB75 connector at right, and controller power entry at bottom right."></svg>
+  <div class="viz-controls" aria-label="Component details">
+    <button class="btn" type="button" data-part="esp" aria-pressed="true">ESP32</button>
+    <button class="btn" type="button" data-part="buffers" aria-pressed="false">Buffers</button>
+    <button class="btn" type="button" data-part="caps" aria-pressed="false">Capacitors</button>
+    <button class="btn" type="button" data-part="hub" aria-pressed="false">Ribbon header</button>
+    <button class="btn" type="button" data-part="power" aria-pressed="false">Power</button>
+  </div>
+  <div class="detail" aria-live="polite">Two 22-contact female headers. ESP32 outline and row spacing estimated from the seller photo; dry-fit before soldering.</div>
+</div>
+<style>
+#matrix-perf-layout {display:grid;gap:calc(var(--font-size-base) * .7);color:var(--foreground)}
+#matrix-perf-layout svg {display:block;width:100%}
+#matrix-perf-layout svg text {fill:var(--foreground);font-family:inherit}
+#matrix-perf-layout .detail {min-height:3em}
+</style>
+<script>
+(() => {
+ const root=document.getElementById('matrix-perf-layout');
+ const svg=root.querySelector('svg');
+ const details={esp:'Two 22-contact female headers. ESP32 outline and row spacing estimated from the seller photo; dry-fit before soldering.',buffers:'Each DIP socket has two rows of ten contacts, 7.62 mm apart: three grid steps, leaving two empty hole columns between. Notches face up.',caps:'C1/C2 reserve space for your own capacitors near buffer VCC. Their actual body sizes remain unknown. R1 is the 10 kΩ OE pull-up.',hub:'J1: 27.98 mm long shroud, two adjacent rows of eight pins at 2.54 mm pitch. Key and pin 1 orientation still need checking.',power:'Controller-only fused 5 V and ground entry. Panel power and the inline fuse stay off-board. Corner mounting holes remain clear.'};
+ let selected='esp';
+ function draw(){
+  const w=root.clientWidth,s=(w-30)/90,x0=15,y0=48+8*s,h=y0+70*s+38;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  const X=x=>x0+x*s,Y=y=>y0+y*s;
+  const neutral='var(--border)',fg='var(--foreground)',bg='var(--background)';
+  let a=[];
+  function rect(x,y,ww,hh,fill=bg,stroke=neutral,extra=''){a.push(`<rect x="${X(x)}" y="${Y(y)}" width="${ww*s}" height="${hh*s}" fill="${fill}" stroke="${stroke}" ${extra}/>`)}
+  function line(x,y,xx,yy,stroke=neutral){a.push(`<line x1="${X(x)}" y1="${Y(y)}" x2="${X(xx)}" y2="${Y(yy)}" stroke="${stroke}"/>`)}
+  function circle(x,y,r,fill=bg,stroke=neutral){a.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r*s}" fill="${fill}" stroke="${stroke}"/>`)}
+  function label(x,y,t,anchor='middle'){a.push(`<text x="${X(x)}" y="${Y(y)}" text-anchor="${anchor}" dominant-baseline="middle">${t}</text>`)}
+  const fill=id=>selected===id?'color-mix(in srgb,var(--viz-series-1) 18%,var(--background))':bg;
+  rect(0,0,90,70,'color-mix(in srgb,var(--foreground) 3%,var(--background))');
+  for(let c=0;c<31;c++)for(let r=0;r<26;r++)circle(6.9+c*2.54,3.25+r*2.54,.38,bg,neutral);
+  for(const x of [3,87])for(const y of [3,67])circle(x,y,1.5,bg,fg);
+  label(60,-6,'90 mm');
+  rect(10.5,-5.5,27.8,64,fill('esp'),fg);
+  rect(15,-5.5,18,6.5,fill('esp'),fg);
+  for(let n=0;n<5;n++)line(16+n*3.5,-4,16+n*3.5,-1,fg);
+  for(let n=0;n<22;n++){rect(11.18,2.5+n*2.54,1.6,1.5);rect(36.58,2.5+n*2.54,1.6,1.5)}
+  rect(15,2,18,18,bg,neutral);
+  label(24,31,'ESP32');label(24,37,'S3');
+  rect(13,54,8,5,bg,fg);rect(27,54,8,5,bg,fg);
+  label(24,64,'USB ↓');
+  a.push(`<text x="${X(24)}" y="${Y(-8)-12}" text-anchor="middle">Antenna end</text>`);
+  function dip(y,name){
+   rect(46.3,y-1.8,10.1,26.5,fill('buffers'),fg);
+   for(let n=0;n<10;n++){circle(47.54,y+n*2.54,.55,bg,fg);circle(55.16,y+n*2.54,.55,bg,fg)}
+   a.push(`<path d="M${X(49.3)},${Y(y-1.8)} Q${X(51.3)},${Y(y+2.2)} ${X(53.3)},${Y(y-1.8)}" fill="none" stroke="${fg}"/>`);
+   label(51.3,y+11,name);
+  }
+  dip(8.33,'U5');dip(38.81,'U4');
+  circle(62.78,8.33,3,fill('caps'),fg);label(62.78,16,'C1');
+  circle(62.78,38.81,3,fill('caps'),fg);label(62.78,46.5,'C2');
+  rect(40,45,2.7,7,fill('caps'),fg);line(41.35,42,41.35,45,fg);line(41.35,52,41.35,55,fg);
+  label(41.35,59,'R1');
+  rect(72.2,18.47,9.1,27.98,fill('hub'),fg);rect(73.5,20,6.5,25,bg,neutral);
+  for(let n=0;n<8;n++){circle(75.48,23.57+n*2.54,.5,fg,fg);circle(78.02,23.57+n*2.54,.5,fg,fg)}
+  label(76.75,14,'J1');
+  rect(68,56,15,8,fill('power'),fg);circle(71,60,1.4);circle(80,60,1.4);
+  label(75.5,73.5,'5V / GND');
+  svg.innerHTML='<title>Proposed 90 by 70 mm perfboard placement</title>'+a.join('');
+ }
+ root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.part;root.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',String(q===b)));root.querySelector('.detail').textContent=details[selected];draw()}));
+ new ResizeObserver(draw).observe(root);draw();
+})();
+</script>
