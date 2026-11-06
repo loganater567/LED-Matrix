@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Perfboard Wire Runs</title>
-<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+<style>:root{color-scheme:light;background:#ffffff}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
 
 </head>
 <body>
@@ -1523,7 +1523,15 @@ svg.lucide {
 }
 
 html&gt;body{padding:0}&lt;/style&gt;
-&lt;/head&gt;
+&lt;style id=&quot;wire-white-theme&quot;&gt;
+:root { color-scheme: light !important; --background:#ffffff; --foreground:#17212b; --border:#657383; --muted-foreground:#465465; --viz-series-1:#0056b3; }
+body { background:#ffffff; color:#17212b; }
+#wire-guide { max-width:1100px; margin:0 auto; }
+#wire-guide svg text { font-weight:500; }
+#wire-detail { font-weight:500; }
+#wire-guide details { margin-top:12px; }
+#wire-guide summary { padding:12px 0; cursor:pointer; }
+&lt;/style&gt;&lt;/head&gt;
 &lt;body&gt;
 &lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
 &lt;script&gt;(() =&gt; {
@@ -1884,9 +1892,9 @@ html&gt;body{padding:0}&lt;/style&gt;
   const activeRows=/^\d+$/.test(chosen)?[rows[String(signals[Number(chosen)][1])]]:chosen===&#x27;power&#x27;?[20]:chosen===&#x27;ground&#x27;?[21]:chosen===&#x27;pullup&#x27;?[0,9]:[];
   function rect(x,y,ww,hh){a.push(`&lt;rect x=&quot;${X(flip?x+ww:x)}&quot; y=&quot;${Y(y)}&quot; width=&quot;${ww*s}&quot; height=&quot;${hh*s}&quot; fill=&quot;${bg}&quot; stroke=&quot;${edge}&quot;/&gt;`)}
   function dot(p,r=2.4,color=wire){a.push(`&lt;circle cx=&quot;${X(p[0])}&quot; cy=&quot;${Y(p[1])}&quot; r=&quot;${r}&quot; fill=&quot;${color}&quot;/&gt;`)}
-  function hole(p){a.push(`&lt;circle cx=&quot;${X(p[0])}&quot; cy=&quot;${Y(p[1])}&quot; r=&quot;${Math.max(1,.38*s)}&quot; fill=&quot;${bg}&quot; stroke=&quot;${edge}&quot;/&gt;`)}
+  function hole(p){a.push(`&lt;circle cx=&quot;${X(p[0])}&quot; cy=&quot;${Y(p[1])}&quot; r=&quot;${Math.max(1,.38*s)}&quot; fill=&quot;${bg}&quot; stroke=&quot;#bcc5ce&quot;/&gt;`)}
   function label(x,y,t){a.push(`&lt;text x=&quot;${X(x)}&quot; y=&quot;${Y(y)}&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;middle&quot;&gt;${t}&lt;/text&gt;`)}
-  function path(points,dashed=false){a.push(`&lt;polyline points=&quot;${points.map(p=&gt;X(p[0])+&#x27;,&#x27;+Y(p[1])).join(&#x27; &#x27;)}&quot; fill=&quot;none&quot; stroke=&quot;${dashed?pending:wire}&quot; stroke-width=&quot;${dashed?1.5:2.5}&quot; stroke-linejoin=&quot;round&quot; ${dashed?&#x27;stroke-dasharray=&quot;5 4&quot;&#x27;:&#x27;&#x27;}/&gt;`);if(!dashed){dot(points[0]);dot(points[points.length-1])}}
+  function path(points,dashed=false){a.push(`&lt;polyline points=&quot;${points.map(p=&gt;X(p[0])+&#x27;,&#x27;+Y(p[1])).join(&#x27; &#x27;)}&quot; fill=&quot;none&quot; stroke=&quot;${dashed?pending:wire}&quot; stroke-width=&quot;${dashed?2:3.5}&quot; stroke-linejoin=&quot;round&quot; ${dashed?&#x27;stroke-dasharray=&quot;5 4&quot;&#x27;:&#x27;&#x27;}/&gt;`);if(!dashed){dot(points[0]);dot(points[points.length-1])}}
   function groundRun(p){path([ground,[84,60],[84,68],[p[0],68],p])}
   function powerRun(p){path([power,[68,60],[68,4],[p[0],4],p])}
   rect(0,0,90,70);
