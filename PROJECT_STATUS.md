@@ -1,28 +1,28 @@
-# LED Matrix - project snapshot
+# Project checkpoint — 2026-11-10
 
-Updated 2026-11-05.
+## Hardware test
+Prototype boots and displays the hardware test. Arduino ESP32 core 3.3.12 compiled the original sketch successfully (317293 bytes flash, 23440 bytes static RAM); upload succeeded after manual download mode.
 
-## Contents
+First-boot video shows readable text, border and row scanning. Red/blue were reversed. The current sketch swaps both logical R/B pairs; correction has not yet been explicitly confirmed on hardware. Green was correct.
 
-- `README.md`: requirements, architecture, and firmware plan.
-- `PARTS.md`: selected parts, links, and historical price estimates.
-- `hardware/kicad/`: current editable KiCad project, schematic, and PCB file.
-- `docs/schematics/`: original schematic PDF revisions, preserved unchanged.
-- `docs/layout/perfboard-placement.fragment.html`: interactive component-placement source for the Codex conversation renderer. This is an HTML fragment, not a standalone webpage.
+Whole-screen flickering worsens with movement. Meter voltage looked stable, but short dips and signal integrity issues remain possible. An intermittent connection is suspected, not proven. User chose PCB design next; a PCB is not a guaranteed cure for all flickering.
 
-## Current state
+## Current electrical decisions
+- Waveshare P2.5 96x48, rear 24S-A1, V2 / SM5368, ABC-only row control. J1 pins 8 and 12 remain open.
+- AITRIP ESP32-S3 N16R8 dev board: 16 MB flash, OPI PSRAM.
+- Two socketed SN74AHCT245N: pins 1 and 20 to +5 V; pins 19 and 10 to GND.
+- C1/C2 replaced with owned 104 (100 nF) nonpolar ceramics; confirm inventory voltage rating.
+- Omit GPIO13/14 wires to U4 pins 3/4. PCB must ground unused inputs 3,4,8,9; outputs 17,16,12,11 remain open. All prototype input ground ties are not confirmed.
+- 10 kOhm pull-up from 3.3 V to GPIO17 / buffer OE signal input junction.
+- Inline fuse holder installed; recommended 5 A fuse, actual installed rating not visually verified.
+- Separate panel power connector; no +5 V through J1. Common ground. Review connector ratings, power distribution and USB/external-5V isolation for PCB.
 
-All selected hardware has arrived. The project is at the perfboard placement and wiring-planning stage. Firmware and enclosure CAD have not yet been created in these project files. The PCB file is an empty starting board, not a finished layout.
+## Repository limitations
+KiCad and PDF files remain unfinished historical designs. PCB file is an empty starting board. Dev-board symbol and footprints need review before layout.
 
-The schematic is a work in progress, not validated for construction or fabrication. The WROOM symbol is a guide for a complete ESP32-S3 development board, not a standalone module power circuit. Physical pin mappings, panel revision, HUB75 orientation, fuse selection, and power distribution remain to be verified. Symbol footprints also need review before PCB layout; placeholder footprints must not be used for fabrication.
+HTML guide records rotated U4/U5 and J1 notch away from ESP32. Its earlier capacitor value and pending D/E wording are superseded by this document; it is not a fabrication schematic.
 
-The perfboard plan is based on the seller's 70 x 90 mm board photo, the ESP32 product photo, and socket/header specifications. It is not a hole-by-hole wiring map. ESP32 dimensions and the sizes of owned capacitors require a physical dry fit. Buffer sockets use 2.54 mm pin pitch and 7.62 mm row spacing. The 16-pin ribbon header has a 27.98 mm body length. Keep panel current off small perfboard pads and separate from the ESP32 supply path.
+Raw build photos/video remain local because some include unrelated personal documents/screens. Relevant test observations are recorded above.
 
 ## Next work
-
-1. Dry-fit components and confirm the delivered panel revision and pin labels.
-2. Finalize the schematic and power protection; review electrical-rule results.
-3. Test the ESP32 and display, then implement Wi-Fi and sports data retrieval.
-4. Complete the soldered prototype before designing the final PCB and enclosure.
-
-Historical PDF revisions are retained for design history. Local KiCad preferences, automatic backups, unrelated workspace files, and downloaded seller photos are excluded from this snapshot.
+Update schematic to actual hardware; measure dev-board footprint; verify connector numbering/dimensions; review grounding, power, decoupling and antenna clearance; ERC, PCB layout and DRC before fabrication. No UI, sports-data integration or enclosure CAD implemented yet.

@@ -1,3 +1,13 @@
+# Current checkpoint — November 10, 2026
+
+Prototype boots; movement-sensitive flicker remains unresolved. PCB design is next. Read [PROJECT_STATUS.md](PROJECT_STATUS.md) for current electrical decisions and [V1_REQUIREMENTS.md](V1_REQUIREMENTS.md) for phone UI/avatar scope.
+
+Open [MatrixHardwareTest.ino](firmware/MatrixHardwareTest/MatrixHardwareTest.ino) in Arduino IDE. The [standalone guide](docs/layout/perfboard-wire-runs-standalone.html) can be downloaded and opened in a browser; older notes are superseded by PROJECT_STATUS.md. KiCad files are not fabrication-ready.
+
+---
+
+## Earlier planning record
+
 # NFL LED Matrix
 
 ## Agreed requirements
@@ -49,6 +59,7 @@ All selected parts were ordered; user confirmed all parts arrived by 2026-11-05.
 - Selected panel: https://docs.waveshare.com/RGB-Matrix-Px-96x48
 - Sports API usage example: https://learn.adafruit.com/magtag-sports-schedule-viewer/code-the-magtag-sports-schedule-viewer
 - Candidate external supply ($29.95 observed 2026-10-29): https://www.adafruit.com/product/658
+
 
 
 

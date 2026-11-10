@@ -1,0 +1,137 @@
+<div id="wire-guide">
+ <h2>Perfboard wire runs</h2><div class="text-small">U4/U5 rotated 180°: insert chips with notches toward the USB end. Pin 1 is bottom-right in component view; bottom-left in solder view.</div>
+ <div class="viz-controls">
+  <label class="form-label">Connection <select class="form-select" id="wire-choice"></select></label>
+  <label class="form-label">View <select class="form-select" id="wire-view"><option value="top">Component-side reference</option><option value="bottom">Solder side — flipped left/right</option></select></label>
+ </div>
+ <div id="wire-detail" aria-live="polite"></div>
+ <svg id="wire-board" role="img" aria-label="Perfboard with a selectable wire route, showing ESP32 headers, two buffer sockets, capacitors and power input."></svg>
+ <div class="viz-row"><span class="text-small">Solid: insulated wire</span><span class="text-small">Dashed: pending panel connection</span><span class="text-small">Dots: solder endpoints / junctions</span></div>
+ <div id="wire-note" class="text-small"></div>
+<details><summary>J1 pin map — component side, notch RIGHT</summary><div class="text-small">Antenna end at top. In solder-side view, swap the left and right columns. Pin 1 is bottom-right from the component side.</div><table class="table table-sm"><thead><tr><th>Left column</th><th>Right column</th></tr></thead><tbody><tr><td>16 · GND</td><td>15 · OE</td></tr><tr><td>14 · LAT</td><td>13 · CLK</td></tr><tr><td>12 · D/GND — pending</td><td>11 · C</td></tr><tr><td>10 · B</td><td>9 · A</td></tr><tr><td>8 · E — pending</td><td>7 · B2</td></tr><tr><td>6 · G2</td><td>5 · R2</td></tr><tr><td>4 · GND</td><td>3 · B1</td></tr><tr><td>2 · G1</td><td>1 · R1</td></tr></tbody></table></details>
+ <details><summary>ESP32 header close-up — all 44 holes</summary><div class="text-small">Antenna at top, USB at bottom. L/R identify the component-side rows; row numbers count holes from the antenna end.</div><svg id="esp-closeup" role="img" aria-label="All 44 ESP32 header holes labeled from the supplied image, with active wiring holes highlighted."></svg></details>
+ <div class="text-small">Panel: 24S-A1 / V2. J1 uses your supplied 16-pin diagram, rotated with notch away from ESP32. Pins 8 and 12 remain pending panel-specific verification.<br>Schematic v1.3 · pin order matched to your supplied image · board dimensions and perfboard placement remain approximate</div>
+</div>
+<style>
+#wire-guide{display:grid;gap:calc(var(--font-size-base) * .8);color:var(--foreground)}
+#wire-guide svg{width:100%;display:block}
+#wire-guide svg text{fill:var(--foreground);font-family:inherit}
+</style>
+<script>
+(() => {
+ const root=document.getElementById('wire-guide'),select=root.querySelector('#wire-choice'),view=root.querySelector('#wire-view'),svg=root.querySelector('svg');
+ const rows={'3V3':0,'4':3,'5':4,'6':5,'7':6,'15':7,'16':8,'17':9,'8':11,'9':14,'10':15,'11':16,'12':17,'13':18,'14':19,'5V':20,'GND':21};
+ const leftPins=['3V3','3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5Vin','GND'];
+ const rightPins=['GND','TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','GND','GND'];
+ const signals=[['R1',4,'U5',2,18],['G1',5,'U5',3,17],['B1',6,'U5',4,16],['R2',7,'U5',5,15],['G2',8,'U5',6,14],['B2',9,'U5',7,13],['A',10,'U5',8,12],['B',11,'U5',9,11],['C',12,'U4',2,18],['D',13,'U4',3,17],['E',14,'U4',4,16],['CLK',15,'U4',5,15],['LAT',16,'U4',6,14],['OE',17,'U4',7,13]];
+ const extras=[['power','Fused +5 V'],['ground','Common ground'],['pullup','R1: 10 kΩ OE pull-up'],['c1','C1: U5 capacitor'],['c2','C2: U4 capacitor'],['unused','U4 unused inputs']];
+ for(let i=0;i<signals.length;i++){const o=document.createElement('option');o.value=String(i);o.textContent=signals[i][0]+' — GPIO '+signals[i][1];select.append(o)}
+ for(const [id,name] of extras){const o=document.createElement('option');o.value=id;o.textContent=name;select.append(o)}
+ const ep=g=>[11.98,3.25+2.54*rows[String(g)]];
+ const dip=(u,p)=>[p<=10?55.16:47.54,(u==='U5'?8.33:38.81)+(p<=10?10-p:p-11)*2.54];
+ const jpin={R1:1,G1:2,B1:3,R2:5,G2:6,B2:7,A:9,B:10,C:11,D:12,E:8,CLK:13,LAT:14,OE:15};
+ const jp=p=>[p%2?78.02:75.48,23.57+(7-Math.floor((p-1)/2))*2.54];
+ const cap=(u,positive)=>[positive?61.5:64.04,u==='U5'?8.33:38.81];
+ const power=[71,60],ground=[80,60],rTop=[41.35,43],rBottom=[41.35,53];
+ function draw(){
+  const w=root.clientWidth,s=(w-24)/90,ox=12,oy=42+6*s,H=oy+70*s+34,flip=view.value==='bottom';
+  const X=x=>ox+(flip?90-x:x)*s,Y=y=>oy+y*s;
+  svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.style.height=H+'px';
+  const fg='var(--foreground)',bg='var(--background)',edge='var(--border)',wire='var(--viz-series-1)',pending='var(--muted-foreground)';let a=[];
+  const chosen=select.value;
+  const activeRows=/^\d+$/.test(chosen)?[rows[String(signals[Number(chosen)][1])]]:chosen==='power'?[20]:chosen==='ground'?[21]:chosen==='pullup'?[0,9]:[];
+  function rect(x,y,ww,hh){a.push(`<rect x="${X(flip?x+ww:x)}" y="${Y(y)}" width="${ww*s}" height="${hh*s}" fill="${bg}" stroke="${edge}"/>`)}
+  function dot(p,r=2.4,color=wire){a.push(`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r}" fill="${color}"/>`)}
+  function hole(p){a.push(`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${Math.max(1,.38*s)}" fill="${bg}" stroke="${edge}"/>`)}
+  function label(x,y,t){a.push(`<text x="${X(x)}" y="${Y(y)}" text-anchor="middle" dominant-baseline="middle">${t}</text>`)}
+  function path(points,dashed=false){a.push(`<polyline points="${points.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${dashed?pending:wire}" stroke-width="${dashed?1.5:2.5}" stroke-linejoin="round" ${dashed?'stroke-dasharray="5 4"':''}/>`);if(!dashed){dot(points[0]);dot(points[points.length-1])}}
+  function groundRun(p){path([ground,[84,60],[84,68],[p[0],68],p])}
+  function powerRun(p){path([power,[68,60],[68,4],[p[0],4],p])}
+  rect(0,0,90,70);
+  for(let c=0;c<31;c++)for(let r=0;r<26;r++)hole([6.9+c*2.54,3.25+r*2.54]);
+  for(const x of [3,87])for(const y of [3,67])hole([x,y]);
+  rect(10.5,-5.5,27.8,64);rect(15,-5.5,18,6.5);rect(15,2,18,18);
+  for(let n=0;n<22;n++){hole([11.98,3.25+n*2.54]);hole([37.38,3.25+n*2.54])}
+  rect(13,54,8,5);rect(27,54,8,5);
+  if(w<570){label(24,27,'ESP32');label(24,33,'S3')}
+  label(24,-9,'Antenna');label(24,64,'USB ↓');
+  for(const u of ['U5','U4']){
+   const yy=u==='U5'?8.33:38.81;rect(46.3,yy-1.8,10.1,26.5);
+   for(let p=1;p<=20;p++)hole(dip(u,p));
+   a.push(`<path d="M${X(49.3)},${Y(yy+24.7)} Q${X(51.3)},${Y(yy+20.7)} ${X(53.3)},${Y(yy+24.7)}" fill="none" stroke="${fg}"/>`);
+   label(51.3,yy+11,u);
+   if(w>550){label(44.5,yy,11);label(58.2,yy,10);label(44.5,yy+22.86,20);label(58.2,yy+22.86,1)}
+   const cc=[62.77,yy];a.push(`<circle cx="${X(cc[0])}" cy="${Y(cc[1])}" r="${3*s}" fill="${bg}" stroke="${edge}"/>`);hole(cap(u,true));hole(cap(u,false));label(62.77,yy+7,u==='U5'?'C1':'C2');
+  }
+  rect(40,45,2.7,6);hole(rTop);hole(rBottom);label(41.35,59,'R1');
+  rect(72.2,18.47,9.1,27.98);for(let n=0;n<8;n++){hole([75.48,23.57+n*2.54]);hole([78.02,23.57+n*2.54])}
+  label(76.75,13,'J1');
+  rect(80.3,29.5,1,6); // Key opening on right in component view.
+  a.push(`<path d="M${X(81.3)},${Y(29.5)} L${X(81.3)},${Y(35.5)}" stroke="${bg}" stroke-width="3"/>`);
+  if(w>550){label(73,21,16);label(80.5,21,15);label(73,44,2);label(80.5,44,1)}
+  label(76.75,50,flip?'Notch ←':'Notch →');
+  rect(68,56,15,8);hole(power);hole(ground);label(75.5,73.5,'5V / GND');
+  let detail='',note='';const id=select.value;
+  if(/^\d+$/.test(id)){
+   const [name,g,u,ip,op]=signals[Number(id)],from=ep(g),to=dip(u,ip),out=dip(u,op);
+   const corridor=39.4;
+   path([from,[corridor,from[1]],[corridor,to[1]],to]);
+   const target=jp(jpin[name]),hold=name==='D'||name==='E';
+   path([out,[68,out[1]],[68,target[1]],target],hold);dot(out);
+   a.push(`<circle cx="${X(target[0])}" cy="${Y(target[1])}" r="5" fill="none" stroke="${hold?pending:wire}" stroke-width="2"/>`);
+   detail=`GPIO ${g} (L${rows[String(g)]+1}, ${rows[String(g)]+1} holes from antenna) → ${u} pin ${ip} (A${ip-2}). ${u} pin ${op} (B${18-op}) → PANEL_${name} → J1 pin ${jpin[name]}${hold?" — PENDING, do not solder":""}.`;
+   note='Routes are underside insulated wires. J1 follows your supplied connector diagram rotated 180°: notch right in component view. Verify cable pin 1 to pin 1. Crossings are insulated unless joined intentionally.';
+   if(name==='OE')note+=' GPIO17 also connects to the 10 kΩ pull-up; select R1 to see that branch.';
+   if(hold)note+=' Leave this J1 connection open: panel-specific pin 8 (E) and pin 12 (D/GND) remain unconfirmed.';
+  }else if(id==='power'){
+   for(const u of ['U5','U4']){powerRun(dip(u,20));powerRun(dip(u,1))}
+   const e=ep('5V');path([power,[68,65],[e[0],65],e]);
+   detail='Fused +5 V → ESP32 5Vin (L21, second hole from USB end); U4 pins 20 and 1; U5 pins 20 and 1.';
+   note='Use the development-board 5V header, not a WROOM module pin. Panel power branches off separately. Capacitor branches are shown in C1/C2 views.';
+  }else if(id==='ground'){
+   for(const u of ['U5','U4']){groundRun(dip(u,10));const p=dip(u,19);path([ground,[84,60],[84,68],[59,68],[59,p[1]],p])}
+   groundRun(ep('GND'));
+   for(const p of [4,16]){const q=jp(p);path([ground,[86,60],[86,q[1]],q])}
+   detail='Common GND → ESP32 GND (L22, bottom-left hole in component view); U4 pins 10 and 19; U5 pins 10 and 19; J1 pins 4 and 16. Do not connect J1 pin 12 yet.';
+   note='Power-supply negative and panel ground join this common ground. U4 unused-input grounds and capacitor negatives are shown in their own views.';
+  }else if(id==='pullup'){
+   const e=ep('3V3'),io=ep(17),to=dip('U4',7);
+   path([e,[40,e[1]],[40,42],rTop]);path([rTop,rBottom],true);
+   path([io,[39.4,io[1]],[39.4,to[1]],to]);path([rBottom,[39.4,53],[39.4,to[1]]]);dot([39.4,to[1]]);
+   detail='ESP32 3V3 (L1) → R1 (10 kΩ) → GPIO17 (L10) / U4 pin 7 junction.';
+   note='R1 branches onto the GPIO17 wire; it is not in series between GPIO17 and U4. The segment across the resistor body represents the resistor, not a jumper.';
+  }else if(id==='c1'||id==='c2'){
+   const u=id==='c1'?'U5':'U4',plus=cap(u,true),minus=cap(u,false),v=dip(u,20),g=dip(u,10);
+   path([v,plus]);path([minus,[66,minus[1]],[66,g[1]+2],[g[0],g[1]+2],g]);
+   detail=`${id.toUpperCase()} + → ${u} pin 20; ${id.toUpperCase()} − → ${u} pin 10 (GND).`;
+   note='Schematic value: 10 µF polarized capacitor. Keep leads short; the drawing reserves space but your actual lead spacing is unknown. This does not replace recommended 100 nF ceramic decoupling.';
+  }else{
+   for(const p of [8,9]){const f=dip('U4',p),g=dip('U4',10);path([f,[44,f[1]],[44,g[1]],g])}
+   detail='U4 pins 8 and 9 → GND (pin 10). U4 pins 11 and 12 → leave unconnected.';
+   note='Unused inputs are tied low. Do not ground the unused outputs.';
+  }
+  if(w>=570){
+   for(let n=0;n<22;n++){
+    const yy=3.25+n*2.54;
+    a.push(`<text x="${X(16.5)}" y="${Y(yy)}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="${bg}" stroke-width="4">${leftPins[n]}</text>`);
+    a.push(`<text x="${X(33)}" y="${Y(yy)}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="${bg}" stroke-width="4">${rightPins[n]}</text>`);
+   }
+  }
+  for(const r of activeRows)a.push(`<circle cx="${X(11.98)}" cy="${Y(3.25+r*2.54)}" r="5" fill="none" stroke="${wire}" stroke-width="2"/>`);
+  svg.innerHTML='<title>'+ (flip?'Mirrored underside':'Top reference') +' perfboard route</title>'+a.join('');
+  const zoom=root.querySelector('#esp-closeup'),zw=w,zh=590,zx=x=>flip?zw-x:x;
+  zoom.setAttribute('viewBox',`0 0 ${zw} ${zh}`);zoom.style.height=zh+'px';
+  let z=[`<title>ESP32-S3 N16R8: labeled header holes</title><rect x="${zw*.12}" y="30" width="${zw*.76}" height="530" fill="${bg}" stroke="${edge}"/><text x="${zw/2}" y="20" text-anchor="middle">Antenna ↑</text>`];
+  for(let r=0;r<22;r++){
+   const y=52+r*23;
+   for(const [side,pins,cx,tx,ax] of [['L',leftPins,zw*.2,zw*.32,zw*.065],['R',rightPins,zw*.8,zw*.68,zw*.935]]){
+    const active=side==='L'&&activeRows.includes(r);
+    z.push(`<circle cx="${zx(cx)}" cy="${y}" r="5" fill="${active?wire:bg}" stroke="${active?wire:fg}"/><text x="${zx(tx)}" y="${y}" text-anchor="middle" dominant-baseline="middle">${pins[r]}</text><text x="${zx(ax)}" y="${y}" text-anchor="middle" dominant-baseline="middle">${side}${r+1}</text>`);
+   }
+  }
+  z.push(`<text x="${zw/2}" y="582" text-anchor="middle">USB ↓ · ${flip?'solder side':'component side'}</text>`);zoom.innerHTML=z.join('');
+  root.querySelector('#wire-detail').textContent=detail;root.querySelector('#wire-note').textContent=note;
+ }
+ select.addEventListener('change',draw);view.addEventListener('change',draw);new ResizeObserver(draw).observe(root);draw();
+})();
+</script>
