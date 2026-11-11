@@ -47,3 +47,18 @@ Panel change: single-panel demand is rated <=20 W rather than the old 40 W panel
 
 
 
+
+## PCB power terminal selected 2026-11-11
+
+| Part | Manufacturer part number | Use | Quantity | Status |
+|---|---|---|---|---|
+| Phoenix Contact MKDS 1,5/2-5,08 screw terminal, 2 positions, 5.08 mm pitch, 17.5 A nominal | 1715721 | J3: +5 V input and GND | 1 | Selected; not ordered; price TBD |
+
+The same part is an option for J2 panel-power output; order 2 total if using it for both J2 and J3.
+
+Manufacturer: https://www.phoenixcontact.com/gb/products/1715721
+
+KiCad footprint: `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal`.
+
+Assign pin 1 to +5 V and pin 2 to GND. J3 +5 V feeds the onboard fuse; J2 +5 V is fed after the fuse. Purchase cost is not included in historical totals above.
+
