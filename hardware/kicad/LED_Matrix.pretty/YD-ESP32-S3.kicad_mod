@@ -1131,7 +1131,7 @@
 		)
 	)
 	(embedded_fonts no)
-	(model "C:/Life/KiCad/Components/YD-ESP32-S3/YD-ESP32-S3 v34.step"
+	(model "${KIPRJMOD}/3dmodels/YD-ESP32-S3.step"
 		(offset
 			(xyz 14 -28.6 3.6)
 		)
@@ -1143,4 +1143,3 @@
 		)
 	)
 )
-
