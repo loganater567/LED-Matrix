@@ -8,8 +8,6 @@ Updated 2026-11-05. User confirmed all selected parts received. Panel ordered fr
 | Received | ALITOVE 5 V / 15 A / 75 W supply, ASIN B01LXN7MN3 | 1 | $24.99 reference | $24.99 reference | Manufacturer price; Amazon checkout price unverified |
 | Received | AITRIP ESP32-S3-DevKitC-1-N16R8, ASIN B0CGYXJB6Y | 1 pack (3 boards; use 1) | $18.99 / pack | $18.99 | Amazon price reported by user; advertised 16 MB flash / 8 MB PSRAM |
 | Received | Texas Instruments SN74AHCT245N, Mouser 595-SN74AHCT245N | 10 chips | $0.794 | $7.94 | PDIP-20 through-hole; use 2, keep 8 spares; quantity-10 pricing |
-| Deferred / not on purchase list | 0.1 uF (100 nF / 104) ceramic capacitors, rated 10 V or higher | 2 | TBD | TBD | Preferred local buffer decoupling; user prefers trying owned electrolytics first. Revisit after testing; not an equivalent substitution |
-| Prototype trial using owned stock | Cylindrical polarized capacitors, likely aluminum electrolytic | 2 provisionally | $0 additional | $0 | Set aside 1-10 uF, rated at least 10 V if available; actual values not confirmed. Place close to each buffer VCC/GND, positive to 5 V. Reliability unverified; assess display and Wi-Fi together and investigate supply/signal integrity if needed |
 | Received | TE 1-2199298-6 DIP-20 sockets, Mouser 571-1-2199298-6 | 2 | $0.52 | $1.04 | 7.62 mm row spacing, through-hole |
 | Received | Wurth 61201621621 HUB75 header, Mouser 710-61201621621 | 1 | $0.63 | $0.63 | Shrouded male 2 x 8, 2.54 mm pitch, through-hole |
 | Received | ALLECIN 58-piece perfboard/header/terminal kit, ASIN B0CKZ7GFSK | 1 kit | $13.99 | $13.99 | Price reported by user; replaces PAD2 standalone board; includes 7 x 9 cm boards and male/female headers |
@@ -48,17 +46,28 @@ Panel change: single-panel demand is rated <=20 W rather than the old 40 W panel
 
 
 
-## PCB power terminal selected 2026-11-11
 
-| Part | Manufacturer part number | Use | Quantity | Status |
-|---|---|---|---|---|
-| Phoenix Contact MKDS 1,5/2-5,08 screw terminal, 2 positions, 5.08 mm pitch, 17.5 A nominal | 1715721 | J3: +5 V input and GND | 1 | Selected; not ordered; price TBD |
+## Current PCB additions - 2026-11-12
 
-The same part is an option for J2 panel-power output; order 2 total if using it for both J2 and J3.
+Quantities below are for ONE assembled controller, even if ordering five bare PCBs. Prices, stock, shipping and tax must be checked at checkout; these additions are not included in the historical budget above.
 
-Manufacturer: https://www.phoenixcontact.com/gb/products/1715721
+| Reference | Part | Manufacturer part number | Quantity | Status / order link |
+|---|---|---|---:|---|
+| F1 holder | Through-hole MINI automotive blade fuse holder | Keystone 3568 | 1 | Selected, not confirmed ordered. [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/3568/2137306) |
+| F1 fuse | 5 A, 32 V MINI blade fuse, Littelfuse 297 series | 0297005.U | 1 installed; optional spares | Selected, not confirmed ordered. [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0297005-U/3427486) |
+| J2 and J3 | MKDS 1,5/2-5,08, two-position 5.08 mm screw terminal | Phoenix Contact 1715721 | 2 total | Selected, not confirmed ordered. [Mouser](https://www.mouser.com/en/ProductDetail/Phoenix-Contact/1715721?qs=BYlwlsDsB%2FqgmKyTCSucHg%3D%3D), [DigiKey](https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631) |
+| C2, C3 | 100 nF (104) nonpolar ceramic capacitors | Owned stock | 2 | User confirmed installed in prototype; verify physical lead spacing and voltage rating for PCB |
 
-KiCad footprint: `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal`.
+The holder takes MINI fuses, not full-size ATO or low-profile MINI. The holder and fuse are separate purchases. Keystone 3568 replaces the earlier proposed Littelfuse 178.6165 holder.
 
-Assign pin 1 to +5 V and pin 2 to GND. J3 +5 V feeds the onboard fuse; J2 +5 V is fed after the fuse. Purchase cost is not included in historical totals above.
+Footprints:
+- F1: `Fuse:Fuseholder_Blade_Mini_Keystone_3568`
+- J2/J3: `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal`
 
+Verified against the saved schematic netlist on 2026-11-12:
+- J3 INPUT: **pin 2 = raw +5 V; pin 1 = GND**.
+- F1 pin 2 = raw +5 V from J3; F1 pin 1 = fused +5 V.
+- J2 PANEL OUTPUT: **pin 1 = fused +5 V; pin 2 = GND**.
+- Follow pad numbers and net labels, not apparent left/right position. Earlier planning text assigning J3 pin 1 to positive is superseded.
+
+Manufacturer references: [Keystone 3568](https://www.keyelco.com/product.cfm/product_id/306), [Littelfuse MINI 297 datasheet](https://www.littelfuse.com/assetdocs/littelfuse-datasheet-297-mini32v?assetguid=42c9dd21-a88e-4328-8e67-2f832444faf1), [Phoenix 1715721](https://www.phoenixcontact.com/gb/products/1715721).

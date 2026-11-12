@@ -13,4 +13,3 @@ The original test compiled on core 3.3.12 and uploaded successfully. First-boot 
 Expected sequence: labeled red, green, blue screens (2 seconds each); white border with TL/TR/BL/BR labels (4 seconds); a green line scans all 48 rows. Serial logging is 115200 baud. If red and blue are exchanged, report that before changing physical wires; software color mapping may need adjustment for this panel.
 
 Before uploading, settle the USB/external-5V power arrangement for the actual dev board; do not assume its two power sources are isolated. Connect/disconnect the panel ribbon only with power off.
-

@@ -1,8 +1,16 @@
-# Current checkpoint — November 10, 2026
+# NFL LED Matrix - November 12, 2026 checkpoint
 
-Prototype boots; movement-sensitive flicker remains unresolved. PCB design is next. Read [PROJECT_STATUS.md](PROJECT_STATUS.md) for current electrical decisions and [V1_REQUIREMENTS.md](V1_REQUIREMENTS.md) for phone UI/avatar scope.
+Routed KiCad carrier PCB, ground zone, mounting holes, manufacturing preview exports, and updated purchase list are now included.
 
-Open [MatrixHardwareTest.ino](firmware/MatrixHardwareTest/MatrixHardwareTest.ino) in Arduino IDE. The [standalone guide](docs/layout/perfboard-wire-runs-standalone.html) can be downloaded and opened in a browser; older notes are superseded by PROJECT_STATUS.md. KiCad files are not fabrication-ready.
+- [Parts and PCB purchase links](PARTS.md)
+- [Current status and remaining verification](PROJECT_STATUS.md)
+- [KiCad project](hardware/kicad/LED%20Matrix.kicad_pro)
+- [Manufacturing preview ZIP](manufacturing/LED-Matrix-2026-11-12-preview.zip)
+- [PCB layout revisions](docs/layout/pcb-revisions)
+- [Hardware-test firmware](firmware/MatrixHardwareTest/MatrixHardwareTest.ino)
+- [V1 software scope](V1_REQUIREMENTS.md)
+
+Manufacturing exports are a preview checkpoint. The prototype boots but has movement-sensitive flicker; the PCB has not been assembled or load-tested. Current status supersedes the historical planning notes below.
 
 ---
 

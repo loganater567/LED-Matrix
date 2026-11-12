@@ -1,3 +1,24 @@
+# Project checkpoint - 2026-11-12
+
+## Current PCB state
+- Routed two-layer, 84 x 57.5 mm carrier PCB, nominal 1.6 mm thickness; B.Cu GND zone and four 3.2 mm mounting holes.
+- Main input/fuse/panel paths use 3 mm copper; short controller supply branches use 0.5 mm. Signals use 0.25 or 0.5 mm. Plan 1 oz external copper; track heating estimate is not a load test or certification of fuse coordination.
+- C2/C3 are now 100 nF ceramics near the buffers. YD-ESP32-S3 dev-board symbol, footprint, and STEP model are included in project-local libraries.
+- Latest checked saved PCB: zero unconnected items and one silkscreen-clearance warning between the positive marking and Panel Power outline. See hardware/checks/PCB-DRC-2026-11-12.rpt. No copper-clearance or thermal errors reported by enabled checks.
+- User reports physical-fit checks look good. No PCB fabricated or ordered in this session; real-board power/load testing remains pending.
+- J3 pin 2 is INPUT +5 V; J3 pin 1 GND. J2 pin 1 is fused panel +5 V; J2 pin 2 GND. Verify printed polarity before wiring.
+- Selected additions: Keystone 3568 holder, 5 A MINI fuse, two Phoenix 1715721 terminals. See PARTS.md for quantities and order links.
+
+## Schematic/PCB synchronization limitation
+The saved schematic still has older footprint assignments (including tiny SMD R1/C2/C3) while the PCB uses through-hole replacements. PCB references J2/J3/F1 have also been changed to Panel Power/Power In/Fuse, while the schematic retains J2/J3/F1. This upload preserves the user's saved files without altering the live design. Reconcile these differences before using Update PCB from Schematic with footprint replacement enabled; it could revert the corrected footprints. Standard reference designators plus separate descriptive silkscreen text are preferable.
+
+## Manufacturing preview
+`manufacturing/2026-11-12-preview/` and its ZIP contain Gerbers and separate plated/non-plated drill files. These are a preview checkpoint, not a claim of completed manufacturing validation. Confirm the quote uses FR-4, 2 layers, 1.6 mm, 1 oz copper, and no assembly/stencil. Review manufacturer preview and confirm final labels/polarity, fit, power paths, and copper specification before purchase.
+
+Firmware, phone UI, live NFL integration, avatar assets, and enclosure work remain at the earlier stages described below. Historical perfboard visualizations are not PCB fabrication guides.
+
+---
+
 # Project checkpoint — 2026-11-10
 
 ## Hardware test
@@ -17,12 +38,12 @@ Whole-screen flickering worsens with movement. Meter voltage looked stable, but 
 - Inline fuse holder installed; recommended 5 A fuse, actual installed rating not visually verified.
 - Separate panel power connector; no +5 V through J1. Common ground. Review connector ratings, power distribution and USB/external-5V isolation for PCB.
 
-## Repository limitations
+## Historical repository limitations (superseded by November 12 checkpoint)
 KiCad and PDF files remain unfinished historical designs. PCB file is an empty starting board. Dev-board symbol and footprints need review before layout.
 
 HTML guide records rotated U4/U5 and J1 notch away from ESP32. Its earlier capacitor value and pending D/E wording are superseded by this document; it is not a fabrication schematic.
 
 Raw build photos/video remain local because some include unrelated personal documents/screens. Relevant test observations are recorded above.
 
-## Next work
+## Earlier next-work record
 Update schematic to actual hardware; measure dev-board footprint; verify connector numbering/dimensions; review grounding, power, decoupling and antenna clearance; ERC, PCB layout and DRC before fabrication. No UI, sports-data integration or enclosure CAD implemented yet.
