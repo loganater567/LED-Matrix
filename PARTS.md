@@ -71,3 +71,7 @@ Verified against the saved schematic netlist on 2026-11-12:
 - Follow pad numbers and net labels, not apparent left/right position. Earlier planning text assigning J3 pin 1 to positive is superseded.
 
 Manufacturer references: [Keystone 3568](https://www.keyelco.com/product.cfm/product_id/306), [Littelfuse MINI 297 datasheet](https://www.littelfuse.com/assetdocs/littelfuse-datasheet-297-mini32v?assetguid=42c9dd21-a88e-4328-8e67-2f832444faf1), [Phoenix 1715721](https://www.phoenixcontact.com/gb/products/1715721).
+
+## PCB fabrication order
+User confirmed PCB ordered on 2026-11-12 after reviewing JLCPCB options. Quantity, final fabrication specifications, total price, and arrival date are not recorded. Status: ordered, not received or tested.
+

@@ -5,7 +5,7 @@
 - Main input/fuse/panel paths use 3 mm copper; short controller supply branches use 0.5 mm. Signals use 0.25 or 0.5 mm. Plan 1 oz external copper; track heating estimate is not a load test or certification of fuse coordination.
 - C2/C3 are now 100 nF ceramics near the buffers. YD-ESP32-S3 dev-board symbol, footprint, and STEP model are included in project-local libraries.
 - Latest checked saved PCB: zero unconnected items and one silkscreen-clearance warning between the positive marking and Panel Power outline. See hardware/checks/PCB-DRC-2026-11-12.rpt. No copper-clearance or thermal errors reported by enabled checks.
-- User reports physical-fit checks look good. No PCB fabricated or ordered in this session; real-board power/load testing remains pending.
+- User reports physical-fit checks look good. User confirmed PCB ordered on 2026-11-12 after reviewing JLCPCB options. Final order quantity, copper weight, finish, cost, and delivery date were not provided; real-board power/load testing remains pending.
 - J3 pin 2 is INPUT +5 V; J3 pin 1 GND. J2 pin 1 is fused panel +5 V; J2 pin 2 GND. Verify printed polarity before wiring.
 - User confirmed ordered 2026-11-12: Keystone 3568 holder, 5 A MINI fuse, two Phoenix 1715721 terminals. See PARTS.md for quantities and order links.
 
