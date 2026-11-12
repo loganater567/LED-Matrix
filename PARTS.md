@@ -53,9 +53,9 @@ Quantities below are for ONE assembled controller, even if ordering five bare PC
 
 | Reference | Part | Manufacturer part number | Quantity | Status / order link |
 |---|---|---|---:|---|
-| F1 holder | Through-hole MINI automotive blade fuse holder | Keystone 3568 | 1 | Selected, not confirmed ordered. [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/3568/2137306) |
-| F1 fuse | 5 A, 32 V MINI blade fuse, Littelfuse 297 series | 0297005.U | 1 installed; optional spares | Selected, not confirmed ordered. [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0297005-U/3427486) |
-| J2 and J3 | MKDS 1,5/2-5,08, two-position 5.08 mm screw terminal | Phoenix Contact 1715721 | 2 total | Selected, not confirmed ordered. [Mouser](https://www.mouser.com/en/ProductDetail/Phoenix-Contact/1715721?qs=BYlwlsDsB%2FqgmKyTCSucHg%3D%3D), [DigiKey](https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631) |
+| F1 holder | Through-hole MINI automotive blade fuse holder | Keystone 3568 | 1 | Ordered 2026-11-12; user confirmed. [DigiKey](https://www.digikey.com/en/products/detail/keystone-electronics/3568/2137306) |
+| F1 fuse | 5 A, 32 V MINI blade fuse, Littelfuse 297 series | 0297005.U | 1 installed; optional spares | Ordered 2026-11-12; user confirmed. [DigiKey](https://www.digikey.com/en/products/detail/littelfuse-inc/0297005-U/3427486) |
+| J2 and J3 | MKDS 1,5/2-5,08, two-position 5.08 mm screw terminal | Phoenix Contact 1715721 | 2 total | Ordered 2026-11-12; user confirmed. [Mouser](https://www.mouser.com/en/ProductDetail/Phoenix-Contact/1715721?qs=BYlwlsDsB%2FqgmKyTCSucHg%3D%3D), [DigiKey](https://www.digikey.com/en/products/detail/phoenix-contact/1715721/260631) |
 | C2, C3 | 100 nF (104) nonpolar ceramic capacitors | Owned stock | 2 | User confirmed installed in prototype; verify physical lead spacing and voltage rating for PCB |
 
 The holder takes MINI fuses, not full-size ATO or low-profile MINI. The holder and fuse are separate purchases. Keystone 3568 replaces the earlier proposed Littelfuse 178.6165 holder.

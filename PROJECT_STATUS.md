@@ -7,7 +7,7 @@
 - Latest checked saved PCB: zero unconnected items and one silkscreen-clearance warning between the positive marking and Panel Power outline. See hardware/checks/PCB-DRC-2026-11-12.rpt. No copper-clearance or thermal errors reported by enabled checks.
 - User reports physical-fit checks look good. No PCB fabricated or ordered in this session; real-board power/load testing remains pending.
 - J3 pin 2 is INPUT +5 V; J3 pin 1 GND. J2 pin 1 is fused panel +5 V; J2 pin 2 GND. Verify printed polarity before wiring.
-- Selected additions: Keystone 3568 holder, 5 A MINI fuse, two Phoenix 1715721 terminals. See PARTS.md for quantities and order links.
+- User confirmed ordered 2026-11-12: Keystone 3568 holder, 5 A MINI fuse, two Phoenix 1715721 terminals. See PARTS.md for quantities and order links.
 
 ## Schematic/PCB synchronization limitation
 The saved schematic still has older footprint assignments (including tiny SMD R1/C2/C3) while the PCB uses through-hole replacements. PCB references J2/J3/F1 have also been changed to Panel Power/Power In/Fuse, while the schematic retains J2/J3/F1. This upload preserves the user's saved files without altering the live design. Reconcile these differences before using Update PCB from Schematic with footprint replacement enabled; it could revert the corrected footprints. Standard reference designators plus separate descriptive silkscreen text are preferable.
