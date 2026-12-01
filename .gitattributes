@@ -1,0 +1,2 @@
+# Preserve this CAD export byte-for-byte and avoid enormous text diffs.
+hardware/enclosure/*.step -text -diff

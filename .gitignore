@@ -14,6 +14,8 @@ secrets.h
 secrets.json
 .pio/
 build/
+!docs/build/
+!docs/build/**
 
 # Local OS files
 Thumbs.db

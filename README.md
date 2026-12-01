@@ -1,6 +1,9 @@
-# NFL LED Matrix - November 12, 2026 checkpoint
+# NFL LED Matrix - December 1, 2026 checkpoint
 
-Routed KiCad carrier PCB, ground zone, mounting holes, manufacturing preview exports, and updated purchase list are now included.
+The manufactured PCB has arrived and the user reports soldering completed. The repository now includes build photos, SolidWorks enclosure files, and existing STL exports alongside the KiCad design and hardware-test firmware. New-board electrical testing and enclosure physical fit are still pending.
+
+- [Soldered PCB photos](docs/build/2026-12-01/README.md)
+- [Enclosure CAD and print exports](hardware/enclosure/README.md)
 
 - [Parts and PCB purchase links](PARTS.md)
 - [Current status and remaining verification](PROJECT_STATUS.md)
@@ -10,7 +13,7 @@ Routed KiCad carrier PCB, ground zone, mounting holes, manufacturing preview exp
 - [Hardware-test firmware](firmware/MatrixHardwareTest/MatrixHardwareTest.ino)
 - [V1 software scope](V1_REQUIREMENTS.md)
 
-Manufacturing exports are a preview checkpoint. The prototype boots but has movement-sensitive flicker; the PCB has not been assembled or load-tested. Current status supersedes the historical planning notes below.
+Manufacturing exports preserve the fabrication checkpoint. The earlier perfboard prototype boots but has movement-sensitive flicker; the newly soldered PCB has not yet been reported power/load-tested. Current status supersedes the historical planning notes below.
 
 ---
 

@@ -1,3 +1,17 @@
+# Project checkpoint - 2026-12-01
+
+## Assembled PCB and enclosure
+- User reports the manufactured PCB has arrived and has been soldered. Original front/back photos are saved in `docs/build/2026-12-01/`.
+- Photos show the ESP32 module, socketed-buffer locations, decoupling capacitors, HUB75 header, fuse holder, and underside screw terminals. Buffer sockets and fuse holder appear empty in these photos. Photos alone do not establish electrical continuity, polarity, solder integrity, or readiness to power up.
+- New-board power-up and display testing have not yet been reported. Resume hardware validation before advancing scoreboard firmware; prior movement-related perfboard flicker remains historical evidence, not a validated result for this PCB.
+- SolidWorks enclosure assembly, frame, backplate, clamp bar, PCB model, and existing STL exports are now saved in `hardware/enclosure/`. User reports the CAD features and exports complete; a friend is handling print material/process.
+- Enclosure includes USB access, power-cable exit, clamp, PCB mounting posts, and wall-mount keyholes. Physical fit remains unverified. See enclosure README for file mapping and export/dependency caveats.
+- Fasteners: M3 for PCB and clamp; M4 wall-mount keyholes. Clamp boss holes were planned as 2.5 mm diameter x 6 mm deep, tapped by hand M3 x 0.5 for approximately 4 mm usable thread. Clamp bar clearance holes are 3.4 mm diameter.
+
+The records below are historical checkpoints; this section supersedes their assembly/enclosure status.
+
+---
+
 # Project checkpoint - 2026-11-12
 
 ## Current PCB state
