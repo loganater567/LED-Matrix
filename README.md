@@ -1,4 +1,12 @@
-# NFL LED Matrix - December 1, 2026 checkpoint
+# NFL LED Matrix - December 3, 2026 software checkpoint
+
+The user reports the soldered PCB and panel now work after replacing reversed buffer chips and loading the demo. The native Android app has been built and installed on a Pixel 9 Pro. Local controls and live NFL schedules are working. The panel has a Team Spotlight design with team logos. Matrix Remote now includes a Wi-Fi setup wizard.
+
+- [Native Android app and setup](android/README.md)
+- [Live firmware, logos, and Wi-Fi setup](firmware/MatrixLive/README.md)
+- [December 3 preview, APK, and recovery backup](docs/build/2026-12-03/README.md)
+
+## December 1 hardware archive
 
 The manufactured PCB has arrived and the user reports soldering completed. The repository now includes build photos, SolidWorks enclosure files, and existing STL exports alongside the KiCad design and hardware-test firmware. New-board electrical testing and enclosure physical fit are still pending.
 
@@ -70,7 +78,3 @@ All selected parts were ordered; user confirmed all parts arrived by 2026-11-05.
 - Selected panel: https://docs.waveshare.com/RGB-Matrix-Px-96x48
 - Sports API usage example: https://learn.adafruit.com/magtag-sports-schedule-viewer/code-the-magtag-sports-schedule-viewer
 - Candidate external supply ($29.95 observed 2026-10-29): https://www.adafruit.com/product/658
-
-
-
-

@@ -1,0 +1,9 @@
+Team logos downloaded December 3, 2026 from ESPN's team logo CDN:
+https://a.espncdn.com/i/teamlogos/nfl/500/phi.png
+https://a.espncdn.com/i/teamlogos/nfl/500/dal.png
+https://a.espncdn.com/i/teamlogos/nfl/500/kc.png
+https://a.espncdn.com/i/teamlogos/nfl/500/buf.png
+https://a.espncdn.com/i/teamlogos/nfl/500/det.png
+https://a.espncdn.com/i/teamlogos/nfl/500/gb.png
+Team marks belong to their respective owners. Included for this personal demo;
+availability from the CDN does not grant a redistribution license.
