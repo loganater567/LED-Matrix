@@ -9,7 +9,10 @@ constexpr int MAX_GAMES=64;
 struct NflGame {
   String id, away, home, awayScore, homeScore, state, status, clock, kickoff;
   uint32_t awayColor=0x65E0AA, homeColor=0x869BBE;
+  uint32_t awayAlternate=0xFFFFFF, homeAlternate=0xFFFFFF;
   time_t starts=0;
+  time_t finalSeen=0;
+  bool clockRunning=false;
   int period=0;
 };
 struct FeedSnapshot { NflGame games[MAX_GAMES]; int count=0; time_t updated=0; String error="Waiting for Wi-Fi and time"; };
@@ -61,8 +64,8 @@ bool parseEvents(JsonDocument &doc,FeedSnapshot &out,String &error) {
     for(JsonObject competitor:event["competitions"][0]["competitors"].as<JsonArray>()) {
       String team=normalizeTeam(competitor["team"]["abbreviation"].as<String>());
       if(!validTeam(team)) { error="Unknown team"; return false; }
-      if(competitor["homeAway"]=="away") { away=true; row.away=team; row.awayScore=cleanScore(competitor["score"]); row.awayColor=teamColor(competitor["team"]["color"]); }
-      if(competitor["homeAway"]=="home") { home=true; row.home=team; row.homeScore=cleanScore(competitor["score"]); row.homeColor=teamColor(competitor["team"]["color"]); }
+      if(competitor["homeAway"]=="away") { away=true; row.away=team; row.awayScore=cleanScore(competitor["score"]); row.awayColor=teamColor(competitor["team"]["color"]); row.awayAlternate=teamColor(competitor["team"]["alternateColor"]); }
+      if(competitor["homeAway"]=="home") { home=true; row.home=team; row.homeScore=cleanScore(competitor["score"]); row.homeColor=teamColor(competitor["team"]["color"]); row.homeAlternate=teamColor(competitor["team"]["alternateColor"]); }
     }
     if(!away || !home || row.away==row.home) { error="Incomplete matchup"; return false; }
     if(row.state=="pre") row.awayScore=row.homeScore="-";
@@ -93,7 +96,7 @@ void feedFilter(JsonDocument &filter) {
   auto event=filter["events"][0]; event["id"]=true; event["date"]=true; event["status"]=true;
   auto competition=event["competitions"][0]; competition["status"]=true;
   auto team=competition["competitors"][0]; team["homeAway"]=true; team["score"]=true;
-  team["team"]["abbreviation"]=true; team["team"]["color"]=true;
+  team["team"]["abbreviation"]=true; team["team"]["color"]=true; team["team"]["alternateColor"]=true;
 }
 
 bool fetchWeek(const String &query, JsonDocument &doc, String &error) {

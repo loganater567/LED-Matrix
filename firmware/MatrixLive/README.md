@@ -10,6 +10,12 @@ Use Matrix Remote 0.4-live with API v2. Open Settings and tap Connect / read sco
 
 Team Spotlight displays team logos on the 96 × 48 panel alongside the team abbreviations and scores. All 32 logos are stored in flash as 19 × 23 RGB565 sprites. Run `Generate-TeamLogos.ps1` to regenerate `TeamLogos.h` from the existing Android logo assets if they change.
 
+Dynamic uses the Team Spotlight layout. As matchups change, it cycles through spin swipe, right swipe, falling blocks, diagonal sweep, center split, horizontal blinds, checkerboard, and tile dissolve. Each reveal takes about 1.1 seconds. Routine score and clock updates render directly. Pittsburgh uses a white border and Houston uses a brighter blue in both logo layouts. Select Dynamic in Matrix Remote 0.6 and send it to updated firmware.
+
+Dynamic also celebrates a single-team score increase in the displayed game once there is a fresh in-game baseline. Celebrations last 4.5 seconds and show the scoring team, logo, and points gained. Matrix Remote 0.7 lets you choose from 12 effects and play a test from Appearance. Apply the choice to live games with Send to scoreboard. Clear all to disable live celebrations. The optional `scoreEffects` settings field is a 12-bit mask.
+
+For a test with the display enabled, use authenticated `POST /api/demo/score` with an optional form field `effect` from 0 to 11, or send `DEMO SCORE` over serial for the default effect. Each test picks a random NFL team and displays +6 with a `DEMO` label. For visual testing, power the panel from its external supply with the ESP32 USB disconnected and use the app or local API.
+
 Matrix Remote 0.5 adds **Settings → Set up scoreboard Wi-Fi**. For a fresh unit, record its unique pairing code during bench setup and include it privately with the unit. The app derives the `Matrix-Setup-…` name from that code. The owner joins that temporary network from Android Wi-Fi settings, enters home Wi-Fi details in the app, rejoins home Wi-Fi, then taps **Find scoreboard**. The app first tries `matrix-scoreboard.local`. The router's connected-device list provides an IP fallback. The app sends the home password directly to the ESP32 over the setup network and never stores it in app preferences.
 
 Use a fresh, unprovisioned unit for a handoff. This setup flow does not perform an ownership reset. A previously used unit needs its old Wi-Fi credentials and pairing key cleared before transfer.

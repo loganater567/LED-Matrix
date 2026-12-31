@@ -20,6 +20,11 @@ import android.widget.*;
 
 /** Native local controller. NFL data comes from the ESP32, not the phone. */
 public final class MainActivity extends Activity {
+    private static final String[] LAYOUTS={"Classic","Compact","Team Spotlight","Dynamic"};
+    private static final String[] SCORE_EFFECTS={"Confetti burst","End-zone dive","Logo reveal","Stadium wave","Team-color bands","Fireworks","Goalpost kick","Victory flag","Score wheel","Star trail","Stadium lights","Rocket trail"};
+    private static final int ALL_SCORE_EFFECTS=(1 << SCORE_EFFECTS.length)-1;
+    private static final String[] OPPONENT_EFFECTS={"Boo","Sad face","Angry face","Shocked face","Crying face","Deflated football","Broken heart","Crossed-out circle","Warning","Rain","Facepalm","Oh no"};
+    private int nextScoreTest=0, nextOpponentTest=0;
     private static final int BG = Color.rgb(16,21,29), CARD = Color.rgb(27,36,48);
     private static final int WHITE = Color.rgb(240,245,250), MUTED = Color.rgb(170,185,202);
     private static final int ACCENT = Color.rgb(101,224,170);
@@ -71,8 +76,8 @@ public final class MainActivity extends Activity {
         if (!prefs.contains("favorites")) {
             prefs.edit().putStringSet("favorites", new HashSet<>(Collections.singleton(prefs.getString("team","PHI")))).apply();
         }
-        if (prefs.getString("mode","One game").equals("Favorite team")) prefs.edit().putString("mode","Favorite teams").apply();
-        if(!prefs.getBoolean("liveMode",false)) prefs.edit().putBoolean("liveMode",true).putString("mode","Favorite teams").apply();
+        if (prefs.getString("mode","One game").equals("Favorite team") || prefs.getString("mode","One game").equals("Favorite teams")) prefs.edit().putString("mode","Selected teams").apply();
+        if(!prefs.getBoolean("liveMode",false)) prefs.edit().putBoolean("liveMode",true).putString("mode","Selected teams").apply();
         brightness = prefs.getInt("brightness", 30);
         game = -1;
         display = prefs.getBoolean("display", true);
@@ -100,7 +105,7 @@ public final class MainActivity extends Activity {
     private List<Integer> activeQueue() {
         String mode = prefs.getString("mode","One game");
         List<Integer> queue = new ArrayList<>();
-        if(mode.equals("Favorite teams")) {
+        if(mode.equals("Selected teams")) {
             Set<String> selected=favorites(); List<Integer> matches=RotationQueue.favorites(MATCHUPS,selected);
             int best=4; for(int i:matches) best=Math.min(best,gameTier(i));
             for(int i:matches) {
@@ -196,7 +201,7 @@ public final class MainActivity extends Activity {
         if (!queue.isEmpty() && !queue.contains(game)) game=queue.get(0);
         String layout=prefs.getString("layout","Classic");
         previewBox.removeAllViews();
-        if (display && brightness>0 && !queue.isEmpty() && layout.equals("Team Spotlight")) {
+        if (display && brightness>0 && !queue.isEmpty() && (layout.equals("Team Spotlight") || layout.equals("Dynamic"))) {
             TextView label=text(feedStale?"STALE DATA":STATES[game].equals("in")?"LIVE GAME":STATES[game].equals("post")?"FINAL":"UPCOMING",11,MUTED); label.setGravity(Gravity.CENTER); previewBox.addView(label);
             LinearLayout row=new LinearLayout(this);
             for (int side=0;side<2;side++) {
@@ -215,7 +220,7 @@ public final class MainActivity extends Activity {
             TextView clock=text(CLOCKS[game],14,ACCENT); clock.setGravity(Gravity.CENTER); previewBox.addView(clock);
         } else {
             preview=text(!display ? "DISPLAY OFF" : brightness==0 ? "BRIGHTNESS 0%" : queue.isEmpty() ?
-                (GAMES.length==0 ? "WAITING FOR NFL DATA" : prefs.getString("mode","").equals("Favorite teams") ? "NO MATCHING GAMES\nIN NEXT 14 DAYS" : "NO GAMES SELECTED") :
+                (GAMES.length==0 ? "WAITING FOR NFL DATA" : prefs.getString("mode","").equals("Selected teams") ? "NO MATCHING GAMES\nIN NEXT 14 DAYS" : "NO GAMES SELECTED") :
                 GAMES[game]+"\n"+SCORES[game]+(layout.equals("Compact") ? "" : "\n"+CLOCKS[game]),24,ACCENT);
             preview.setGravity(Gravity.CENTER); preview.setTypeface(Typeface.MONOSPACE); preview.setPadding(0,dp(24),0,dp(24)); previewBox.addView(preview);
         }
@@ -224,18 +229,18 @@ public final class MainActivity extends Activity {
     }
     private void games() {
         LinearLayout c = card("What should play?");
-        select(c,new String[]{"One game","Favorite teams","Rotate games"},"mode","One game");
+        select(c,new String[]{"One game","Selected teams","Rotate games"},"mode","One game");
         TextView selected=text("",15,WHITE); c.addView(selected); updateFavoritesLabel(selected);
-        c.addView(button("Choose favorite teams",()-> {
+        c.addView(button("Choose teams",()-> {
             Set<String> draft=favorites(); boolean[] checked=new boolean[TEAMS.length];
             for(int i=0;i<TEAMS.length;i++) checked[i]=draft.contains(TEAMS[i]);
-            new android.app.AlertDialog.Builder(this).setTitle("Favorite teams")
+            new android.app.AlertDialog.Builder(this).setTitle("Selected teams")
                 .setMultiChoiceItems(TEAMS,checked,(dialog,index,on)->{if(on) draft.add(TEAMS[index]); else draft.remove(TEAMS[index]);})
                 .setNegativeButton("Cancel",null).setPositiveButton("Save & rotate",(dialog,which)->{
-                    prefs.edit().putStringSet("favorites",draft).putString("mode","Favorite teams").apply(); render();
+                    prefs.edit().putStringSet("favorites",draft).putString("mode","Selected teams").apply(); render();
                 }).show();
         }));
-        c.addView(text("Live favorite games take priority. Otherwise, see each team's next matchup within 14 days. A matchup appears once even if both teams are favorites. Tap Send on Home to apply changes.",13,MUTED));
+        c.addView(text("Live selected-team games take priority. Otherwise, see each team's next matchup within 14 days. A matchup appears once even if both teams are selected teams. Tap Send on Home to apply changes.",13,MUTED));
         LinearLayout list = card("NFL schedule · kickoff times ET");
         list.addView(button("Refresh games",()->contactDevice(false,null,null,false)));
         if(GAMES.length==0) list.addView(text("No schedule loaded. Connect to your scoreboard in Settings.",15,MUTED));
@@ -251,11 +256,11 @@ public final class MainActivity extends Activity {
                 if(on) ids.add(IDS[index]); else ids.remove(IDS[index]); prefs.edit().putStringSet("eventIds",ids).apply();
             }); list.addView(rotate);
         }
-        list.addView(text("Rotation checkboxes apply to Rotate games mode. Favorite teams mode uses your team selections. Open Home to watch the preview rotate.",13,MUTED));
+        list.addView(text("Rotation checkboxes apply to Rotate games mode. Selected teams mode uses your team selections. Open Home to watch the preview rotate.",13,MUTED));
     }
     private void updateFavoritesLabel(TextView label) {
         List<String> names=new ArrayList<>(); for(String team:TEAMS) if(favorites().contains(team)) names.add(team);
-        label.setText(names.isEmpty() ? "No favorite teams selected" : "Favorites · "+String.join(", ",names));
+        label.setText(names.isEmpty() ? "No teams selected" : "Selected · "+String.join(", ",names));
     }
     private void select(LinearLayout parent,String[] choices,String key,String fallback) {
         Spinner spinner=new Spinner(this);
@@ -270,15 +275,110 @@ public final class MainActivity extends Activity {
     }
     private void appearance() {
         LinearLayout c=card("Make it yours"); c.addView(text("Scoreboard layout",16,WHITE));
-        select(c,new String[]{"Classic","Compact","Team Spotlight"},"layout","Classic");
-        c.addView(text("Team Spotlight adds team logos, colored borders and bold score cards to the phone preview. The current LED layout uses team abbreviations and colored borders; panel-sized logos come next.",13,MUTED));
-        Switch animations=new Switch(this); animations.setText("Enable animations"); animations.setTextColor(WHITE);
-        animations.setMinHeight(dp(48)); animations.setChecked(prefs.getBoolean("animations",true)); c.addView(animations);
-        animations.setOnCheckedChangeListener((b,on)->prefs.edit().putBoolean("animations",on).apply());
+        select(c,LAYOUTS,"layout","Classic");
+        c.addView(text("Dynamic cycles spin swipe, right swipe, and falling blocks on the LED panel between matchups.",13,MUTED));
         c.addView(text("Rotate games every",16,WHITE));
         select(c,new String[]{"10 seconds","20 seconds","30 seconds","60 seconds"},"interval","10 seconds");
-        c.addView(text("After sending settings, the ESP32 rotates and fetches scores independently of your phone. Animations and avatars are a later milestone.",13,MUTED));
+        c.addView(text("Send settings from Home to apply this appearance on your scoreboard.",13,MUTED));
         c.addView(button("See layout preview",()->{tab="Home";render();}));
+        scoreCelebrations();
+    }
+    private void scoreCelebrations() {
+        LinearLayout section=card("Score Celebrations");
+        int mask=prefs.getInt("scoreEffects",ALL_SCORE_EFFECTS);
+        section.addView(text(Integer.bitCount(mask)+" of "+SCORE_EFFECTS.length+" selected",14,ACCENT));
+        section.addView(button("Choose animations",this::chooseScoreEffects));
+        TextView status=text("",14,MUTED);
+        Button test=button("Play test on scoreboard",()->playScoreTest(status));
+        test.setEnabled(mask!=0);
+        section.addView(test);
+        section.addView(status);
+        section.addView(text("Each test plays the next checked animation. Send settings from Home to apply this selection to live scoring in Dynamic Mode.",13,MUTED));
+        LinearLayout opponent=card("Opponent Score Reactions");
+        int opponentMask=prefs.getInt("opponentEffects",ALL_SCORE_EFFECTS);
+        opponent.addView(text(Integer.bitCount(opponentMask)+" of "+OPPONENT_EFFECTS.length+" selected",14,ACCENT));
+        opponent.addView(button("Choose opponent animations",this::chooseOpponentEffects));
+        TextView opponentStatus=text("",14,MUTED);
+        Button opponentTest=button("Test opponent score",()->{
+            if(busy) return;
+            int selected=-1, enabled=prefs.getInt("opponentEffects",ALL_SCORE_EFFECTS);
+            for(int offset=0;offset<OPPONENT_EFFECTS.length;offset++) {
+                int candidate=(nextOpponentTest+offset)%OPPONENT_EFFECTS.length;
+                if((enabled&(1<<candidate))!=0) { selected=candidate; break; }
+            }
+            if(selected<0) return;
+            final int effect=selected;
+            String host=link.getString("host",""), key=link.getString("key","");
+            if(host.isEmpty()) { opponentStatus.setText("Pair your scoreboard in Settings first."); return; }
+            busy=true; opponentStatus.setText("Sending opponent test…");
+            network.execute(()->{
+                String message; boolean started=false;
+                try { DeviceApi.playOpponentTest(host,key,effect); started=true; message="Playing "+OPPONENT_EFFECTS[effect]; }
+                catch(Exception e) { message=e.getMessage()==null?"Could not reach the scoreboard":e.getMessage(); }
+                final String result=message; final boolean accepted=started;
+                runOnUiThread(()->{ if(!isDestroyed()) {busy=false; if(accepted) nextOpponentTest=(effect+1)%OPPONENT_EFFECTS.length; opponentStatus.setText(result);} });
+            });
+        });
+        opponentTest.setEnabled(opponentMask!=0); opponent.addView(opponentTest); opponent.addView(opponentStatus);
+        opponent.addView(text("Tests cycle through checked reactions. Send settings from Home to apply them to live scores.",13,MUTED));
+    }
+    private void chooseOpponentEffects() {
+        int[] draft={prefs.getInt("opponentEffects",ALL_SCORE_EFFECTS)};
+        boolean[] checked=new boolean[OPPONENT_EFFECTS.length];
+        for(int i=0;i<checked.length;i++) checked[i]=(draft[0]&(1<<i))!=0;
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setTitle("Opponent animations")
+            .setMultiChoiceItems(OPPONENT_EFFECTS,checked,(d,index,on)->{if(on) draft[0]|=1<<index; else draft[0]&=~(1<<index);})
+            .setNegativeButton("Cancel",null).setPositiveButton("Save",(d,which)->{prefs.edit().putInt("opponentEffects",draft[0]).apply(); render();}).create();
+        LinearLayout controls=new LinearLayout(this);
+        controls.addView(button("Select all",()->setScoreChecks(dialog,checked,draft,true)));
+        controls.addView(button("Clear all",()->setScoreChecks(dialog,checked,draft,false)));
+        dialog.setCustomTitle(controls); dialog.show();
+    }
+    private void chooseScoreEffects() {
+        int[] draft={prefs.getInt("scoreEffects",ALL_SCORE_EFFECTS)};
+        boolean[] checked=new boolean[SCORE_EFFECTS.length];
+        for(int i=0;i<checked.length;i++) checked[i]=(draft[0]&(1<<i))!=0;
+        android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this).setTitle("Score animations")
+            .setMultiChoiceItems(SCORE_EFFECTS,checked,(d,index,on)->{ if(on) draft[0]|=1<<index; else draft[0]&=~(1<<index); })
+            .setNegativeButton("Cancel",null).setPositiveButton("Save",(d,which)->{
+                prefs.edit().putInt("scoreEffects",draft[0]).apply(); render();
+            }).create();
+        LinearLayout controls=new LinearLayout(this);
+        controls.addView(button("Select all",()->setScoreChecks(dialog,checked,draft,true)));
+        controls.addView(button("Clear all",()->setScoreChecks(dialog,checked,draft,false)));
+        dialog.setCustomTitle(controls);
+        dialog.show();
+    }
+    private void setScoreChecks(android.app.AlertDialog dialog,boolean[] checked,int[] draft,boolean selected) {
+        draft[0]=selected?ALL_SCORE_EFFECTS:0;
+        Arrays.fill(checked,selected);
+        for(int i=0;i<checked.length;i++) dialog.getListView().setItemChecked(i,selected);
+    }
+    private void playScoreTest(TextView status) {
+        if(busy) { status.setText("Wait for the current request to finish."); return; }
+        int mask=prefs.getInt("scoreEffects",ALL_SCORE_EFFECTS), selected=-1;
+        for(int offset=0;offset<SCORE_EFFECTS.length;offset++) {
+            int candidate=(nextScoreTest+offset)%SCORE_EFFECTS.length;
+            if((mask&(1<<candidate))!=0) { selected=candidate; break; }
+        }
+        if(selected<0) return;
+        String host=link.getString("host",""), key=link.getString("key","");
+        if(host.isEmpty()) { status.setText("Pair your scoreboard in Settings first."); return; }
+        final int effect=selected;
+        busy=true; status.setText("Sending test…");
+        network.execute(()->{
+            String message;
+            boolean started=false;
+            try { DeviceApi.playScoreTest(host,key,effect); started=true; message="Playing "+SCORE_EFFECTS[effect]; }
+            catch(Exception error) { message=error.getMessage(); if(message==null) message="Could not reach the scoreboard."; }
+            final String result=message; final boolean accepted=started;
+            runOnUiThread(()->{
+                if(isDestroyed()) return;
+                busy=false;
+                if(accepted) nextScoreTest=(effect+1)%SCORE_EFFECTS.length;
+                status.setText(result);
+            });
+        });
     }
     private void settings() {
         LinearLayout c=card("Scoreboard connection");
@@ -296,7 +396,7 @@ public final class MainActivity extends Activity {
         c.addView(button("Reset phone preferences",()-> new android.app.AlertDialog.Builder(this)
             .setTitle("Reset phone preferences?").setMessage("Only local drafts will be reset. Device settings and pairing are kept.")
             .setNegativeButton("Cancel",null).setPositiveButton("Reset",(d,w)->{
-                prefs.edit().clear().putString("mode","Favorite teams").putBoolean("liveMode",true).apply(); brightness=8;game=-1;display=false;render();
+                prefs.edit().clear().putString("mode","Selected teams").putBoolean("liveMode",true).apply(); brightness=8;game=-1;display=false;render();
             }).show()));
     }
     private EditText setupField(String hint, boolean secret) {
@@ -390,8 +490,10 @@ public final class MainActivity extends Activity {
         if(send) {
             values.put("on",display?"1":"0"); values.put("brightness",String.valueOf(brightness)); values.put("eventId",prefs.getString("eventId",""));
             String appearance=prefs.getString("layout","Classic"), rotation=prefs.getString("mode","One game");
-            values.put("layout",appearance.equals("Team Spotlight")?"2":appearance.equals("Compact")?"1":"0");
-            values.put("mode",rotation.equals("Favorite teams")?"1":rotation.equals("Rotate games")?"2":"0");
+            values.put("layout",String.valueOf(Math.max(0,Arrays.asList(LAYOUTS).indexOf(appearance))));
+            values.put("scoreEffects",String.valueOf(prefs.getInt("scoreEffects",ALL_SCORE_EFFECTS)));
+            values.put("opponentEffects",String.valueOf(prefs.getInt("opponentEffects",ALL_SCORE_EFFECTS)));
+            values.put("mode",rotation.equals("Selected teams")?"1":rotation.equals("Rotate games")?"2":"0");
             values.put("interval",prefs.getString("interval","10 seconds").split(" ")[0]);
             values.put("eventIds",String.join(",",new TreeSet<>(prefs.getStringSet("eventIds",Collections.emptySet())))); values.put("favorites",String.join(",",new TreeSet<>(favorites())));
         }
@@ -419,14 +521,16 @@ public final class MainActivity extends Activity {
     private void readDeviceSettings(JSONObject state) throws Exception {
         int b=state.getInt("brightness"),l=state.getInt("layout"),m=state.getInt("mode"),t=state.getInt("interval");
         boolean on=state.getBoolean("on"); String fav=state.getString("favorites"),id=state.getString("eventId"),ids=state.getString("eventIds");
-        if(b<0||b>100||l<0||l>2||m<0||m>2||!(t==10||t==20||t==30||t==60)||!id.matches("[0-9]{0,20}")) throw new IllegalArgumentException();
+        if(b<0||b>100||l<0||l>=LAYOUTS.length||m<0||m>2||!(t==10||t==20||t==30||t==60)||!id.matches("[0-9]{0,20}")) throw new IllegalArgumentException();
         Set<String> selected=new HashSet<>(), selectedGames=new HashSet<>();
         if(!fav.isEmpty()) for(String team:fav.split(",")) { if(!Arrays.asList(TEAMS).contains(team)) throw new IllegalArgumentException(); selected.add(team); }
         if(!ids.isEmpty()) for(String value:ids.split(",")) { if(!value.matches("[0-9]{1,20}")) throw new IllegalArgumentException(); selectedGames.add(value); }
         brightness=b; display=on;
         prefs.edit().putInt("brightness",b).putBoolean("display",on)
-            .putString("layout",new String[]{"Classic","Compact","Team Spotlight"}[l]).putString("mode",new String[]{"One game","Favorite teams","Rotate games"}[m])
-            .putString("interval",t+" seconds").putStringSet("favorites",selected).putString("eventId",id).putStringSet("eventIds",selectedGames).apply();
+            .putString("layout",LAYOUTS[l]).putString("mode",new String[]{"One game","Selected teams","Rotate games"}[m])
+            .putString("interval",t+" seconds").putStringSet("favorites",selected).putString("eventId",id).putStringSet("eventIds",selectedGames)
+            .putInt("scoreEffects",state.optInt("scoreEffects",prefs.getInt("scoreEffects",ALL_SCORE_EFFECTS)) & ALL_SCORE_EFFECTS)
+            .putInt("opponentEffects",state.optInt("opponentEffects",prefs.getInt("opponentEffects",ALL_SCORE_EFFECTS)) & ALL_SCORE_EFFECTS).apply();
         game=Arrays.asList(IDS).indexOf(state.optString("currentId",id));
     }
     private void readFeed(JSONObject state) throws Exception {
@@ -443,6 +547,10 @@ public final class MainActivity extends Activity {
             points[i]=new String[]{row.getString("awayScore"),row.getString("homeScore")};
             for(String score:points[i]) if(!score.matches("[0-9]{1,3}|-")) throw new IllegalArgumentException();
             colors[i]=new int[]{0xFF000000|row.getInt("awayColor"),0xFF000000|row.getInt("homeColor")};
+            for(int side=0;side<2;side++) {
+                if(matchups[i][side].equals("PIT")) colors[i][side]=0xFFFFFFFF;
+                if(matchups[i][side].equals("HOU")) colors[i][side]=0xFF4276CC;
+            }
             states[i]=row.getString("state"); statuses[i]=row.getString("status"); starts[i]=row.getLong("starts");
             if(!Arrays.asList("pre","in","post").contains(states[i])) throw new IllegalArgumentException();
             names[i]=matchups[i][0]+" vs "+matchups[i][1]; scores[i]=points[i][0]+"  —  "+points[i][1]; details[i]=row.getString("detail");

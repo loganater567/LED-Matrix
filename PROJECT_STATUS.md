@@ -1,3 +1,28 @@
+# Score celebration queue
+
+The firmware now has a first pass of 12 celebrations at 96 × 48 pixels. The app checklist controls live rotation and lets the owner test the checked effects in order. The scenes below are the design ideas for refining the first pass after viewing them on the panel.
+
+1. **Confetti burst:** a football flies through the uprights, then the scoring team and points appear over team-color confetti. The sequence lasts 4.5 seconds.
+2. **End-zone dive:** a pixel runner dives over a striped goal line, then the team abbreviation and points land on screen.
+3. **Logo payoff:** team-color fragments assemble into the logo, which holds beside the points.
+4. **Stadium wave:** rows of pixel fans rise in waves behind a wide `SCORE!` banner.
+5. **Team-color bands:** team-color bands flow steadily around the score card.
+6. **Fireworks:** two rising trails expand into team-color rings above the team abbreviation.
+7. **Goalpost kick:** a ball arcs through the uprights and the points light up. Reserve this one for a confirmed kick if the feed later supports play types.
+8. **Victory flag:** a team-color flag unfurls from its pole and reveals the abbreviation and points.
+9. **Score wheel:** scoreboard digits roll upward and settle on the new score with a short border sweep.
+10. **Star trail:** a small trail of stars circles the score card.
+11. **Stadium lights:** two spotlights sweep inward and cross behind the scoring team's logo and points.
+12. **Rocket run:** a ball streaks diagonally on a comet trail, then the trail breaks into a shower of pixels.
+
+# Future consideration — Commercial scoreboard edition
+
+Parked for later. The current priority is Dynamic Mode.
+
+If we decide to sell units, request an NFL schedules and live scores quote from [SportsDataIO](https://sportsdata.io/contact-us) and compare with [Sportradar](https://developer.sportradar.com/football/reference/nfl-overview). Ask for a small U.S. run of consumer-owned LED scoreboards and written permission to display scores, kickoff times, game status, quarter, and clock on the devices. Ask about the season minimum, latency, attribution, caching, and what happens when the agreement ends.
+
+Possible architecture: one hosted service fetches and caches the licensed feed, keeps the provider key server-side, and sends only the display fields to ESP32 units over HTTPS. Phone controls stay on home Wi-Fi. Hosting does not grant data rights. Review team logo permissions separately or use original graphics. Verify finished hardware compliance before taking orders.
+
 # Project checkpoint - 2026-12-01
 
 ## Assembled PCB and enclosure
